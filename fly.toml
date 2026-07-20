@@ -1,28 +1,26 @@
-# Fly config for the frontdesk BFF. App name is a suggestion — `fly launch` asks.
-app = "trellis-frontdesk"
-primary_region = "ord"
+# fly.toml app configuration file generated for frontdesk-wnl2ya on 2026-07-20T03:52:41Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'frontdesk-wnl2ya'
+primary_region = 'ord'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  PORT = "3000"
-  # REQUIRED: the public URL of this app — SvelteKit's CSRF origin check
-  # rejects every form POST if this is wrong.
-  ORIGIN = "https://trellis-frontdesk.fly.dev"
-  # The Go API. Private flycast keeps BFF→API traffic off the public internet;
-  # the public https URL works too if you prefer simpler debugging.
-  TRELLIS_API_URL = "https://trellis-api.fly.dev"
+  ORIGIN = 'https://trellis-frontdesk.fly.dev'
+  PORT = '3000'
+  TRELLIS_API_URL = 'https://trellis-api.fly.dev'
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
-  # Front-desk terminals sit on this all shift and the consent/upload links in
-  # the wild point here — keep one machine warm.
-  auto_stop_machines = "off"
+  auto_stop_machines = 'off'
   auto_start_machines = true
   min_machines_running = 1
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "256mb"
+  size = 'shared-cpu-1x'
+  memory = '256mb'
