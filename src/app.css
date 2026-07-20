@@ -1,0 +1,684 @@
+/* Trellis front desk — a calm, fast, clinical tool for creating records requests.
+   Palette is pine-green (trellis / growth / trust), cool off-white (not cream),
+   amber reserved for the "seen today" urgency. Bricolage Grotesque sets the
+   personality in the wordmark and headings; Inter carries everything else. */
+
+:root {
+	--ink: #12211b;
+	--ink-soft: #4b5a52;
+	--ink-faint: #7c8b83;
+	--pine: #1c5a43;
+	--pine-deep: #133f2f;
+	--moss: #3f8f6b;
+	--mist: #eef3f0;
+	--mist-deep: #e3ece7;
+	--paper: #ffffff;
+	--line: #d7e2db;
+	--amber: #b8641a;
+	--amber-soft: #f8ecdc;
+
+	/* Functional state colors: waiting-on-someone vs in-motion vs done vs stopped. */
+	--st-neutral: #6b7b73;
+	--st-wait: #b8641a;
+	--st-move: #2f6f9e;
+	--st-good: #1c8a5a;
+	--st-bad: #b0402e;
+
+	--radius: 14px;
+	--radius-sm: 9px;
+	--shadow-card: 0 1px 2px rgba(18, 33, 27, 0.05), 0 12px 28px -18px rgba(18, 33, 27, 0.22);
+	--font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+	--font-body: 'Inter', system-ui, sans-serif;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	background:
+		radial-gradient(120% 90% at 100% 0%, #f3f8f5 0%, var(--mist) 55%) fixed;
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: 15px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	font-feature-settings: 'cv05', 'ss01';
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	margin: 0;
+}
+
+input,
+button,
+select {
+	font: inherit;
+}
+
+a {
+	color: inherit;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.85rem 1.5rem;
+	background: rgba(238, 243, 240, 0.82);
+	backdrop-filter: blur(10px);
+	border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+	display: flex;
+	align-items: baseline;
+	gap: 0.55rem;
+	font-family: var(--font-display);
+	font-weight: 700;
+	font-size: 1.15rem;
+	letter-spacing: -0.02em;
+	color: var(--pine-deep);
+	text-decoration: none;
+}
+.wordmark .mark {
+	font-size: 1.25rem;
+	line-height: 1;
+	transform: translateY(1px);
+}
+.wordmark .sub {
+	font-family: var(--font-body);
+	font-weight: 500;
+	font-size: 0.8rem;
+	color: var(--ink-faint);
+	letter-spacing: 0.01em;
+}
+
+.clinic {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.85rem;
+	color: var(--ink-soft);
+	font-weight: 500;
+}
+.clinic .dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--moss);
+	box-shadow: 0 0 0 3px rgba(63, 143, 107, 0.18);
+}
+
+/* Right side of the staff header: setup nag, settings, clinic name. */
+.chrome {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+}
+
+.chrome .settings {
+	display: flex;
+	align-items: center;
+	color: var(--ink-faint);
+	text-decoration: none;
+	transition: color 120ms ease;
+}
+.chrome .settings:hover {
+	color: var(--pine-deep);
+}
+
+/* Amber, not red: an unfinished profile is a "before you send" problem, not a
+   failure. Loud enough to act on, quiet enough to ignore mid-triage. */
+.chrome .warn {
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: #8a5a12;
+	background: #fdf3e0;
+	border: 1px solid #f0d9ae;
+	border-radius: 999px;
+	padding: 0.25rem 0.7rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.chrome .warn:hover {
+	background: #fbe9cd;
+}
+
+/* ── Pane layout ────────────────────────────────────────────────────── */
+/* Every screen in the split view's right-hand pane sits on this: one measure,
+   one padding, left-aligned against the list. Pages may narrow `max-width` for
+   their content, but must not re-centre or re-pad — the left edge has to stay
+   put, or the content slides sideways on every navigation. */
+.pane {
+	max-width: 46rem;
+	padding: 1.5rem 1.75rem 3rem;
+}
+@media (max-width: 860px) {
+	.pane {
+		padding: 1.25rem 1.25rem 3rem;
+	}
+}
+
+.panel {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-card);
+}
+.panel-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	padding: 1.1rem 1.35rem 0.6rem;
+}
+.panel-head h2 {
+	font-size: 1.15rem;
+}
+.panel-head .hint {
+	font-size: 0.78rem;
+	color: var(--ink-faint);
+}
+/* Everything below the head shares the head's inset. Prose placed straight into
+   .panel used to run flush to the border while the form beside it sat 1.35rem in. */
+.panel-body {
+	padding: 0 1.35rem 1.35rem;
+}
+
+/* form panel gets a subtle pine top-edge to read as the primary action */
+.panel.primary {
+	border-top: 2.5px solid var(--pine);
+}
+
+/* ── Form ───────────────────────────────────────────────────────────── */
+/* Layout-neutral: the container owns the inset (.panel-body, or the card the
+   form itself is). Baking padding in here made every host fight it. */
+.field {
+	margin-top: 0.9rem;
+}
+/* The first control in a form (or in a revealed disclosure) sits against the
+   container's own padding — no double gap. */
+.form > .field:first-child,
+.form > .row:first-child,
+.disc-body > .field:first-child {
+	margin-top: 0;
+}
+/* Fixed line-box, not just a block: inside a .row each column is its own grid
+   cell, so a label that wraps to two lines pushes only *its* input down and the
+   pair stops lining up. Labels stay one line — a qualifier that doesn't fit
+   belongs in .field-note under the input, not appended to the label. */
+.field > label {
+	display: flex;
+	align-items: baseline;
+	gap: 0.35rem;
+	min-width: 0;
+	height: 1.15rem;
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+	margin-bottom: 0.3rem;
+	white-space: nowrap;
+}
+/* The qualifier is what gets clipped if the column is too narrow, never the
+   field's actual name. */
+.field > label > .opt {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Selects share the input's box exactly — a control that is 1px shorter or a
+   different radius reads as a foreign widget dropped into the form. */
+.field input,
+.field select {
+	width: 100%;
+	padding: 0.7rem 0.8rem;
+	line-height: 1.5;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	background: #fbfdfc;
+	color: var(--ink);
+	transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+}
+.field input::placeholder {
+	color: #a9b5ae;
+}
+.field input:focus,
+.field select:focus {
+	outline: none;
+	border-color: var(--moss);
+	background: var(--paper);
+	box-shadow: 0 0 0 3px rgba(63, 143, 107, 0.16);
+}
+
+/* Scoped to .form on purpose: `row` is an overloaded class name in this app —
+   the queue list rows and the summary viewer's fact rows both use it with their
+   own meaning. An unscoped `.row { margin-top }` here silently spaces both of
+   those out. */
+.form .row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.7rem;
+	margin-top: 0.9rem;
+	align-items: start;
+}
+/* The row owns the vertical rhythm; its cells must not add their own, or the
+   two columns start at different heights. */
+.form .row > .field {
+	margin-top: 0;
+}
+
+/* Sub-label under a control: the place for anything that won't fit on a label. */
+.field-note {
+	display: block;
+	margin-top: 0.3rem;
+	color: var(--ink-faint);
+	font-size: 0.78rem;
+	line-height: 1.35;
+}
+
+/* Optional prior-clinic fields, collapsed by default so the front-desk form
+   stays a 3-field, sub-60-second task. */
+.disclosure {
+	margin-top: 1.25rem;
+	padding-top: 1rem;
+	border-top: 1px dashed var(--mist-deep);
+}
+.disclosure > summary {
+	list-style: none;
+	cursor: pointer;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	gap: 0.15rem 0.6rem;
+	user-select: none;
+}
+.disclosure > summary::-webkit-details-marker {
+	display: none;
+}
+.disc-label {
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.disc-sub {
+	grid-column: 1;
+	font-size: 0.8rem;
+	color: var(--ink-faint);
+}
+.disc-chevron {
+	grid-row: 1 / span 2;
+	grid-column: 2;
+	align-self: center;
+	font-size: 1.2rem;
+	line-height: 1;
+	color: var(--ink-faint);
+	transition: transform 0.16s ease;
+}
+.disclosure[open] > summary .disc-chevron {
+	transform: rotate(90deg);
+}
+.disclosure > summary:focus-visible {
+	outline: 3px solid rgba(63, 143, 107, 0.4);
+	outline-offset: 3px;
+	border-radius: var(--radius-sm);
+}
+.disc-body {
+	margin-top: 0.5rem;
+}
+
+.actions {
+	margin-top: 1.4rem;
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+}
+.btn {
+	appearance: none;
+	border: none;
+	cursor: pointer;
+	font-weight: 600;
+	padding: 0.72rem 1.2rem;
+	border-radius: var(--radius-sm);
+	background: var(--pine);
+	color: #fff;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	transition: background 0.14s, transform 0.06s;
+}
+.btn:hover {
+	background: var(--pine-deep);
+}
+.btn:active {
+	transform: translateY(1px);
+}
+.btn:disabled {
+	opacity: 0.55;
+	cursor: progress;
+}
+.btn:focus-visible {
+	outline: 3px solid rgba(63, 143, 107, 0.4);
+	outline-offset: 2px;
+}
+.actions .note {
+	font-size: 0.8rem;
+	color: var(--ink-faint);
+}
+
+.seen {
+	margin-top: 1rem;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.7rem;
+	background: var(--amber-soft);
+	border-radius: var(--radius-sm);
+	font-size: 0.82rem;
+	color: var(--amber);
+	font-weight: 500;
+}
+
+.err {
+	margin-top: 1rem;
+	padding: 0.6rem 0.8rem;
+	background: #fbeae7;
+	border: 1px solid #eecabf;
+	border-radius: var(--radius-sm);
+	color: var(--st-bad);
+	font-size: 0.85rem;
+}
+
+/* ── Queue ──────────────────────────────────────────────────────────── */
+.count {
+	font-family: var(--font-body);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	font-size: 0.82rem;
+	color: var(--pine);
+	background: #e7f1ec;
+	padding: 0.1rem 0.5rem;
+	border-radius: 20px;
+}
+.queue {
+	padding: 0.35rem 0.6rem 0.6rem;
+	display: flex;
+	flex-direction: column;
+}
+.qcard {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+	padding: 0.85rem 0.75rem;
+	border-radius: var(--radius-sm);
+	border: 1px solid transparent;
+	transition: background 0.12s, border-color 0.12s;
+}
+.qcard + .qcard {
+	border-top: 1px solid var(--mist-deep);
+}
+.qcard:hover {
+	background: #f6faf8;
+	border-color: var(--line);
+}
+.qcard-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+.qcard .patient {
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-size: 1.02rem;
+}
+.qcard .species {
+	color: var(--ink-faint);
+	font-weight: 400;
+	font-size: 0.86rem;
+	margin-left: 0.4rem;
+	text-transform: capitalize;
+}
+.qcard .prior {
+	font-size: 0.85rem;
+	color: var(--ink-soft);
+	margin-top: 0.1rem;
+}
+.qcard .when {
+	font-size: 0.76rem;
+	color: var(--ink-faint);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.qcard-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-top: 0.7rem;
+}
+
+.empty {
+	padding: 2.5rem 1.35rem 2.75rem;
+	text-align: center;
+	color: var(--ink-faint);
+}
+.empty strong {
+	display: block;
+	font-family: var(--font-display);
+	color: var(--ink-soft);
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+/* ── Request track (signature): a filled trellis of the lifecycle ──── */
+.track {
+	display: flex;
+	align-items: center;
+	gap: 0;
+}
+.track .node {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	flex: none;
+	border: 2px solid var(--line);
+	background: var(--paper);
+}
+.track .seg {
+	width: 22px;
+	height: 2px;
+	background: var(--line);
+	flex: none;
+}
+.track .node.done {
+	background: var(--moss);
+	border-color: var(--moss);
+}
+.track .seg.done {
+	background: var(--moss);
+}
+.track .node.current {
+	border-color: var(--pine);
+	background: var(--paper);
+	box-shadow: 0 0 0 3px rgba(28, 90, 67, 0.16);
+	width: 12px;
+	height: 12px;
+}
+.track .node.failed {
+	background: var(--st-bad);
+	border-color: var(--st-bad);
+}
+.track.compact .seg {
+	width: 16px;
+}
+
+/* ── State badge ────────────────────────────────────────────────────── */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.76rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	padding: 0.15rem 0.55rem 0.15rem 0.45rem;
+	border-radius: 20px;
+	white-space: nowrap;
+}
+.badge .tick {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.badge.neutral {
+	color: var(--st-neutral);
+	background: #eef1ef;
+}
+.badge.wait {
+	color: var(--st-wait);
+	background: var(--amber-soft);
+}
+.badge.move {
+	color: var(--st-move);
+	background: #e6eff6;
+}
+.badge.good {
+	color: var(--st-good);
+	background: #e3f3ea;
+}
+.badge.bad {
+	color: var(--st-bad);
+	background: #fbeae7;
+}
+
+/* ── Detail / timeline ──────────────────────────────────────────────── */
+/* Measure and padding come from .pane; this only carries the detail-specific
+   bits. It used to centre itself here, which is why the request detail sat on a
+   different left edge than every other pane screen. */
+.back {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.85rem;
+	color: var(--ink-soft);
+	text-decoration: none;
+	margin-bottom: 1.1rem;
+}
+.back:hover {
+	color: var(--pine);
+}
+.detail-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.detail-head h1 {
+	font-size: 1.8rem;
+}
+.detail-head .meta {
+	color: var(--ink-soft);
+	font-size: 0.9rem;
+	margin-top: 0.25rem;
+}
+.detail-track {
+	margin: 1.5rem 0 2rem;
+	padding: 1.1rem 1.25rem;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-card);
+}
+.detail-track .labels {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.7rem;
+	font-size: 0.72rem;
+	color: var(--ink-faint);
+}
+
+.timeline {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.tl-item {
+	display: grid;
+	grid-template-columns: 92px 20px 1fr;
+	gap: 0.75rem;
+	padding-bottom: 1.1rem;
+}
+.tl-time {
+	font-variant-numeric: tabular-nums;
+	font-size: 0.8rem;
+	color: var(--ink-faint);
+	text-align: right;
+	padding-top: 1px;
+}
+.tl-rail {
+	position: relative;
+	display: flex;
+	justify-content: center;
+}
+.tl-rail::before {
+	content: '';
+	position: absolute;
+	top: 3px;
+	bottom: -1.1rem;
+	width: 2px;
+	background: var(--mist-deep);
+}
+.tl-item:last-child .tl-rail::before {
+	display: none;
+}
+.tl-dot {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	background: var(--moss);
+	border: 2px solid var(--paper);
+	box-shadow: 0 0 0 1px var(--moss);
+	z-index: 1;
+	margin-top: 2px;
+}
+.tl-body .to {
+	font-weight: 600;
+}
+.tl-body .desc {
+	font-size: 0.82rem;
+	color: var(--ink-faint);
+	margin-top: 0.1rem;
+}
+.tl-body .actor {
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: var(--ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+	}
+}
