@@ -199,17 +199,32 @@
 	{/if}
 
 	{#if r.has_authorization_pdf}
-		<!-- The signed release: what a records clerk at the prior clinic needs to
-		     see. Print/attach until packet generation sends it automatically. -->
-		<div class="authz">
-			<span class="authz-check" aria-hidden="true">✓</span>
-			<span>
-				Owner consent signed —
-				<a href="/requests/{r.id}/authorization" target="_blank" rel="noopener">
-					signed release authorization (PDF)
-				</a>
-				to print or attach when contacting {r.prior_clinic_name || 'the prior clinic'}.
-			</span>
+		<!-- Owner has signed → the full request packet exists: cover letter
+		     (letterhead, TODAY urgency, upload QR + short URL, reciprocity) plus the
+		     signed authorization as page 2. This is what gets faxed/emailed to the
+		     prior clinic; the authorization-only link stays as a secondary option. -->
+		<div class="packet">
+			<div class="packet-head">
+				<span class="authz-check" aria-hidden="true">✓</span>
+				<span>Owner consent signed — the request packet for {r.prior_clinic_name || 'the prior clinic'} is ready.</span>
+			</div>
+			{#if data.clinic?.packet_ready}
+				<div class="packet-actions">
+					<a class="packet-cta" href="/requests/{r.id}/packet" target="_blank" rel="noopener">
+						Open request packet (PDF)
+					</a>
+					<a class="packet-alt" href="/requests/{r.id}/authorization" target="_blank" rel="noopener">
+						signed authorization only
+					</a>
+				</div>
+				<p class="packet-note">2 pages, fax- and email-ready. Page 1 carries the upload QR and short link; page 2 is the signed authorization.</p>
+			{:else}
+				<p class="packet-note packet-warn">
+					Add your clinic's address, phone, and a fax or email in
+					<a href="/settings">Settings</a> to generate the packet — it needs a
+					letterhead a records clerk will trust.
+				</p>
+			{/if}
 		</div>
 	{/if}
 
@@ -708,6 +723,49 @@
 		color: var(--pine);
 		font-weight: 600;
 	}
+
+	.packet {
+		padding: 0.75rem 0.9rem;
+		margin-bottom: 1rem;
+		background: var(--mist);
+		border-radius: var(--radius-sm);
+	}
+	.packet-head {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		font-size: 0.85rem;
+		color: var(--ink-soft);
+	}
+	.packet-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		margin-top: 0.6rem;
+	}
+	.packet-cta {
+		display: inline-block;
+		padding: 0.4rem 0.85rem;
+		background: var(--pine);
+		color: var(--paper);
+		font-size: 0.85rem;
+		font-weight: 600;
+		border-radius: var(--radius-sm);
+		text-decoration: none;
+	}
+	.packet-cta:hover { background: var(--ink); }
+	.packet-alt {
+		color: var(--pine);
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	.packet-note {
+		margin: 0.55rem 0 0;
+		font-size: 0.78rem;
+		color: var(--ink-soft);
+	}
+	.packet-warn { color: var(--st-warn, #9a6a00); }
+	.packet-warn a { color: var(--pine); font-weight: 600; }
 
 	.consent-panel {
 		display: flex;

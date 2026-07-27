@@ -2,6 +2,7 @@ const EVENT_LABELS = {
 	created: 'Request created',
 	consent_requested: 'Consent link sent to owner',
 	consent_signed: 'Owner signed consent',
+	packet_generated: 'Request packet generated',
 	nag_sent: 'Follow-up sent to prior clinic',
 	escalated: 'Escalated for a phone call',
 	expired: 'Request expired — no reply',

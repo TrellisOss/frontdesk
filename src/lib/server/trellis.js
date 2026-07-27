@@ -248,6 +248,15 @@ export function authorizationPdfResponse(fetch, token, requestId) {
 	return authed(fetch, token, `/v1/requests/${encodeURIComponent(requestId)}/authorization.pdf`);
 }
 
+// Streams the full request packet (cover letter + QR + short URL, then the
+// signed authorization as page 2). Returns the raw Response so the caller can
+// pipe the body. `refresh` re-renders after a letterhead edit. 409 here means
+// the owner hasn't signed yet or the clinic profile isn't packet-ready.
+export function packetPdfResponse(fetch, token, requestId, { refresh = false } = {}) {
+	const q = refresh ? '?refresh=1' : '';
+	return authed(fetch, token, `/v1/requests/${encodeURIComponent(requestId)}/packet.pdf${q}`);
+}
+
 // ---- Sender upload (public, token-gated) ------------------------------------
 
 // The sender's magic-link read: patient name for confirmation + fax fallback.
