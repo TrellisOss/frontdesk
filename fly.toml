@@ -12,7 +12,7 @@ primary_region = "ord"
   ORIGIN = "https://trellis-frontdesk.fly.dev"
   # The Go API. Private flycast keeps BFF→API traffic off the public internet;
   # the public https URL works too if you prefer simpler debugging.
-  TRELLIS_API_URL = "https://trellis-api.fly.dev"
+  TRELLIS_API_URL = "https://trellis-backend.fly.dev"
 
 [http_service]
   internal_port = 3000
